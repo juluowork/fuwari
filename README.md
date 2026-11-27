@@ -70,10 +70,25 @@ pnpm type-check    # 类型检查（当前基线：0 错误）
 | **文章配图** | `public/assets/images/posts/<slug>/` | 与文章同名的目录，图片命名 `01-xxx.webp`；正文用绝对路径引用 |
 | 站点公告 | `src/content/spec/announcement.md` | 默认关闭 |
 | 友链 / 赞助 / 课表 | `src/data/friends/`、`src/data/sponsors/`、`src/data/timetable/` | JSON，各目录内有 README 说明格式 |
-| 加密文章的**密文** | `src/data/encrypted/<slug>.json` | 随仓库提交 |
-| 加密文章的**明文** | `private/posts/<slug>.md` | **只在本地，已 gitignore，绝不提交** |
+| 加密文章的**密文**（lock-post 模式） | `src/data/encrypted/<slug>.json` | 随仓库提交；密码只在本地用 |
+| 加密文章的**明文**（lock-post 模式） | `private/posts/<slug>.md` | **只在本地，已 gitignore，绝不提交** |
+| 加密文章的**密码**（CMS 模式） | 文章 frontmatter 的 `password` | 构建期加密，密码与明文都会进仓库 |
 | **构建产物** | `dist/` | `pnpm build` 生成，**不进仓库** |
 | **在线后台（Pages CMS）** | `.pages.yml` | 声明式配置：文章 / 全站公告 / 友链 / 赞助 / 图片上传，见下方「在线编辑」 |
+
+#### 加密文章的两种模式
+
+| | CMS 模式（推荐日常用） | lock-post 模式 |
+| --- | --- | --- |
+| 怎么开 | frontmatter 写 `password: 密码`（Pages CMS 里填「文章密码」） | 本地 `pnpm lock-post <slug>` |
+| 加密时机 | **每次构建**用当前正文重新加密 | 执行脚本那一刻的快照 |
+| 改正文/改密码 | 保存即可，自动生效 | 要重新跑一次脚本 |
+| 密码位置 | 仓库 frontmatter（谁都能看到） | 不落仓库 |
+| 明文位置 | 仓库 Markdown（正常文章） | `private/posts/`（gitignore） |
+| 适合 | 挡"随手点开看看"的读者 | 密码本身也不能公开的私密文章 |
+
+两种模式互斥使用：**填了 `password` 就走 CMS 模式**，没填而 `encrypted: true` 才用 lock-post 产出的密文。
+无论哪种，加密文章的正文都不会进 RSS / 站内搜索索引 / sitemap，首页卡片只显示「🔒 需要密码」。
 
 **从 Markdown 到网页的映射**：
 
@@ -108,8 +123,9 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 
 - **发布时间必须带时区**：后台的日期格式已配成 `yyyy-MM-dd HH:mm:ss xxx`（如 `2026-10-24 23:00:00 +08:00`），
   没有 `+08:00` 会被 YAML 当成 UTC，页面显示差 8 小时。
-- **加密文章仍然要本地做**：`encrypted` 字段是只读的，密文由 `pnpm lock-post <slug>` 在本地生成
-  （明文放 `private/posts/`，不进仓库）。
+- **加密文章有两种模式**（详见「加密文章」小节）：
+  后台直接填「文章密码」= 构建期加密（改正文/改密码保存即生效，但密码会写进仓库）；
+  不想让密码进仓库，就留空密码、用本地的 `pnpm lock-post <slug>` 产出密文。
 
 > Pages CMS 会缓存 `.pages.yml`：改过配置后要在它左侧 **Cache → Refresh cache** 刷新一次才会生效。
 
@@ -189,7 +205,8 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 
 内容字段（frontmatter）的 schema 定义在 [`src/content.config.ts`](src/content.config.ts)：
 `title` / `published` / `updated` / `description` / `tags` / `image` / `pinned` / `draft` / `lang`，
-加密文章另有 `encrypted` / `passwordHint`。**`published` 必须带 `+08:00`**，否则会被当成 UTC 显示成次日。
+加密文章另有 `password`（CMS 模式）/ `encrypted` + `passwordHint`（lock-post 模式）。
+**`published` 必须带 `+08:00`**，否则会被当成 UTC 显示成次日。
 
 ## 🌐 部署
 
