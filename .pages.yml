@@ -1,0 +1,215 @@
+# ============================================================
+# Pages CMS 配置（https://pagescms.org）
+# 用法：打开 https://app.pagescms.org → GitHub 登录 → 授权 juluowork/fuwari → 选仓库
+# 文档：https://pagescms.org/docs/configuration/
+# ============================================================
+
+# ---------- 图片存储 ----------
+media:
+  # 文章配图：public/assets/images/posts/<slug>/01-xxx.webp，正文里写 /assets/images/posts/...
+  - name: post-images
+    label: 文章配图
+    input: public/assets/images/posts
+    output: /assets/images/posts
+    extensions: [jpg, jpeg, png, webp, avif, gif, svg]
+    rename: safe
+
+  # 站点素材（头像、favicon、og 图等）：文件名被代码直接引用，上传时保持原名
+  - name: site-assets
+    label: 站点素材
+    input: public/assets
+    output: /assets
+    extensions: [jpg, jpeg, png, webp, avif, gif, svg, ico]
+    rename: false
+
+# ---------- 全局设置 ----------
+settings:
+  # 保存时保留 schema 之外的 frontmatter 字段（如 prevTitle/nextTitle 这类内部字段）
+  content:
+    merge: true
+  commit:
+    templates:
+      create: "content(create): {path}"
+      update: "content(update): {path}"
+      delete: "content(delete): {path}"
+      rename: "content(rename): {oldPath} -> {newPath}"
+
+# ---------- 内容 ----------
+content:
+  # ========== 文章 ==========
+  - name: posts
+    label: 文章
+    type: collection
+    path: src/content/posts
+    format: yaml-frontmatter
+    subfolders: true
+    exclude:
+      - ".obsidian/**"
+      - "CLAUDE.md"
+    # 默认文件名用「日期+时分」，创建时请顺手改成英文/拼音 slug（中文标题会被 slug 成空）
+    filename:
+      template: "{year}{month}{day}-{hour}{minute}.md"
+      field: create
+    view:
+      fields: [title, published, pinned, draft]
+      primary: title
+      sort: [published, title]
+      search: [title, description, tags]
+      default:
+        sort: published
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+
+      - name: published
+        label: 发布时间
+        type: date
+        required: true
+        description: 必须带 +08:00 时区（站点约定），格式 yyyy-MM-dd HH:mm:ss +08:00
+        options:
+          time: true
+          format: "yyyy-MM-dd HH:mm:ss xxx"
+
+      - name: updated
+        label: 更新时间
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd HH:mm:ss xxx"
+
+      - name: description
+        label: 摘要
+        type: text
+        description: 列表卡片、SEO description、RSS 都会用它
+
+      - name: image
+        label: 封面图
+        type: image
+        options:
+          media: post-images
+          path: public/assets/images/posts
+          extensions: [jpg, jpeg, png, webp, avif, gif]
+
+      - name: tags
+        label: 标签
+        type: string
+        list: true
+
+      - name: pinned
+        label: 置顶
+        type: boolean
+        description: 置顶文章排在最前面
+
+      - name: draft
+        label: 草稿
+        type: boolean
+        description: 打开后不会出现在线上站点
+
+      - name: lang
+        label: 语言
+        type: string
+        description: 留空表示跟随站点默认语言（zh_CN）
+
+      - name: ai_level
+        label: AI 参与度
+        type: number
+        description: 1-3，AI 声明插件用；不写就不显示
+
+      - name: encrypted
+        label: 已加密（勿手动改）
+        type: boolean
+        readonly: true
+        description: 由本地 pnpm lock-post 写入并在 src/data/encrypted/ 生成密文；直接打开会导致构建失败
+
+      - name: passwordHint
+        label: 密码提示
+        type: string
+        description: 加密文章的提示文字
+
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          format: markdown
+          media: post-images
+          path: public/assets/images/posts
+          switcher: true
+
+  # ========== 全站公告 ==========
+  - name: announcement
+    label: 全站公告
+    type: file
+    path: src/content/spec/announcement.md
+    format: yaml-frontmatter
+    fields:
+      - name: enable
+        label: 启用公告
+        type: boolean
+      - name: level
+        label: 样式
+        type: select
+        options:
+          values: [tip, note, important, warning, caution, happy]
+      - name: body
+        label: 公告内容
+        type: rich-text
+        options:
+          format: markdown
+          media: false
+
+  # ========== 友链 ==========
+  - name: friends
+    label: 友链
+    type: collection
+    path: src/data/friends
+    format: json
+    exclude: [README.md]
+    filename: "{primary}.json"
+    fields:
+      - name: name
+        label: 站点名
+        type: string
+        required: true
+      - name: avatar
+        label: 头像 URL
+        type: string
+        required: true
+      - name: url
+        label: 站点地址
+        type: string
+        required: true
+      - name: description
+        label: 一句话简介
+        type: string
+      - name: backlink
+        label: 对方友链页地址
+        type: string
+        description: 用于双向链接校验（GitHub Action 会检查）
+
+  # ========== 赞助 ==========
+  - name: sponsors
+    label: 赞助
+    type: collection
+    path: src/data/sponsors
+    format: json
+    exclude: [README.md]
+    filename: "{primary}.json"
+    fields:
+      - name: name
+        label: 名字
+        type: string
+        required: true
+      - name: avatar
+        label: 头像 URL
+        type: string
+      - name: date
+        label: 日期
+        type: string
+        description: 例如 2026-10-01
+      - name: amount
+        label: 金额
+        type: string
+        description: 例如 楼 200

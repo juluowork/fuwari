@@ -73,6 +73,7 @@ pnpm type-check    # 类型检查（当前基线：0 错误）
 | 加密文章的**密文** | `src/data/encrypted/<slug>.json` | 随仓库提交 |
 | 加密文章的**明文** | `private/posts/<slug>.md` | **只在本地，已 gitignore，绝不提交** |
 | **构建产物** | `dist/` | `pnpm build` 生成，**不进仓库** |
+| **在线后台（Pages CMS）** | `.pages.yml` | 声明式配置：文章 / 全站公告 / 友链 / 赞助 / 图片上传，见下方「在线编辑」 |
 
 **从 Markdown 到网页的映射**：
 
@@ -89,6 +90,27 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 图片放在 `public/` 下会**原样复制**到产物根目录，所以：
 `public/assets/images/posts/hello-world/01-a.webp` → 线上 `/assets/images/posts/hello-world/01-a.webp`，
 正文里就写 `![说明](/assets/images/posts/hello-world/01-a.webp)`。
+
+### 在线编辑（Pages CMS）
+
+不想开编辑器时，可以在浏览器里写：打开 <https://app.pagescms.org> → GitHub 登录 → 授权 `juluowork/fuwari`
+→ 选择仓库，就能编辑：
+
+| 能改什么 | 对应文件 |
+| --- | --- |
+| 文章（标题/时间/摘要/封面/标签/置顶/草稿/正文） | `src/content/posts/*.md` |
+| 全站公告 | `src/content/spec/announcement.md` |
+| 友链 / 赞助 | `src/data/friends/*.json`、`src/data/sponsors/*.json` |
+| 图片 | 文章配图进 `public/assets/images/posts/`，站点素材进 `public/assets/` |
+
+两个约定：
+
+- **发布时间必须带时区**：后台的日期格式已配成 `yyyy-MM-dd HH:mm:ss xxx`（如 `2026-10-24 23:00:00 +08:00`），
+  没有 `+08:00` 会被 YAML 当成 UTC，页面显示差 8 小时。
+- **加密文章仍然要本地做**：`encrypted` 字段是只读的，密文由 `pnpm lock-post <slug>` 在本地生成
+  （明文放 `private/posts/`，不进仓库）。
+
+> Pages CMS 会缓存 `.pages.yml`：改过配置后要在它左侧 **Cache → Refresh cache** 刷新一次才会生效。
 
 ### 完整目录树
 
@@ -139,6 +161,7 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 │   ├── cloudflare-services.md  # 自建服务与域名清单
 │   └── workers-deploy.md       # 部署方式
 ├── private/                    # 🔒 加密文章的明文（本地专用，已 gitignore，绝不提交）
+├── .pages.yml                  # Pages CMS 配置（在线编辑文章/公告/友链/赞助 + 图片上传）
 ├── .github/workflows/          # auto-pr、check-links 等工作流（部署已交给 Cloudflare）
 ├── astro.config.mjs            # 构建配置与 Markdown 管线
 ├── wrangler.jsonc              # Cloudflare Worker 配置（静态资源配置 + 自定义域）
