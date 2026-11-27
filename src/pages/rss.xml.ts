@@ -12,6 +12,16 @@ import sanitizeHtml from "sanitize-html";
 
 const markdownParser = new MarkdownIt();
 
+// 清理 XML 非法控制字符：某些编辑器的粘贴内容里会带  之类字符，
+// 会让 RSS 阅读器直接解析失败（上游 #492）。
+function stripInvalidXmlChars(str: string): string {
+	return str.replace(
+		// biome-ignore lint/suspicious/noControlCharactersInRegex: https://www.w3.org/TR/xml/#charsets
+		/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\uFDD0-\uFDEF\uFFFE\uFFFF]/g,
+		"",
+	);
+}
+
 // get dynamic import of images as a map collection
 const imagesGlob = import.meta.glob<{ default: ImageMetadata }>(
 	"/src/content/**/*.{jpeg,jpg,png,gif,webp}", // include posts and assets
@@ -70,14 +80,16 @@ export async function GET(context: APIContext): Promise<Response> {
 		}
 
 		feed.push({
-			title: post.data.title,
-			description: post.data.description,
+			title: stripInvalidXmlChars(post.data.title),
+			description: stripInvalidXmlChars(post.data.description ?? ""),
 			pubDate: post.data.published,
 			link: new URL(`posts/${post.id}/`, context.site).href,
 			// sanitize the new html string with corrected image paths
-			content: sanitizeHtml(html.toString(), {
-				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
-			}),
+			content: stripInvalidXmlChars(
+				sanitizeHtml(html.toString(), {
+					allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
+				}),
+			),
 		});
 	}
 
