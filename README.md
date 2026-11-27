@@ -101,6 +101,7 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 | 文章（标题/时间/摘要/封面/标签/置顶/草稿/正文） | `src/content/posts/*.md` |
 | 全站公告 | `src/content/spec/announcement.md` |
 | 友链 / 赞助 | `src/data/friends/*.json`、`src/data/sponsors/*.json` |
+| 课表 | `src/data/timetable/*.json`（原始 JSON 编辑器，直接贴工具导出内容） |
 | 图片 | 文章配图进 `public/assets/images/posts/`，站点素材进 `public/assets/` |
 
 两个约定：
