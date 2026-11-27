@@ -2,6 +2,7 @@ import type { Dirent } from "node:fs";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { getCollection } from "astro:content";
+import { isEncryptedData } from "./post-visibility";
 import { collectTagCounts, qualifiedTags } from "./tag-utils";
 
 interface SitemapPage {
@@ -49,9 +50,10 @@ pageUrls.add("/");
  */
 export async function buildSitemapXml(site: string | URL): Promise<string> {
 	// 加密文章不进站点地图（正文不对搜索引擎开放）
-	const posts = await getCollection("posts", ({ data }) => {
-		return !data.draft && data.encrypted !== true;
-	});
+	const posts = await getCollection(
+		"posts",
+		({ data }) => !data.draft && !isEncryptedData(data),
+	);
 
 	// 只放「读者从导航点得到、值得被收录」的页面；工具页里的生成器（/tools/cover/ 等）
 	// 是可交互的小工具、正文很薄，不进站点地图（但 robots.txt 不挡它们，仍可被抓取）。

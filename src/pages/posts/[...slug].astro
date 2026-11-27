@@ -16,12 +16,17 @@ import PostUpdateNotice from "@components/widget/PostUpdateNotice.astro";
 import RelatedPosts from "@components/widget/RelatedPosts.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { serializePayloadForHtml } from "@utils/encrypted-format";
+import {
+	type EncryptedPostPayload,
+	serializePayloadForHtml,
+} from "@utils/encrypted-format";
+import { encryptPostContent } from "@utils/encrypt-post";
 import { getEncryptedPayload } from "@utils/encrypted-payload";
 import { getCommitUrl, getPostHistory } from "@utils/git-history";
 import { isEncrypted } from "@utils/post-visibility";
 import { getDir, getPostUrlBySlug } from "@utils/url-utils";
 import Icon from "@components/Icon.astro";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { render } from "astro:content";
 import { gitHubEditConfig, licenseConfig } from "src/config";
 import PostMetadata from "../../components/PostMeta.astro";
@@ -51,10 +56,35 @@ const allPosts = publicPosts(await getCollection("posts"));
 const linkableTags = qualifiedTags(collectTagCounts(allPosts)).map(([tag]) => tag);
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 
-// 加密文章：正文以密文形式提交（src/data/encrypted/<slug>.json），
-// 服务端只输出密码框 + 内联载荷，绝不输出正文、excerpt、字数或目录标题。
+// 加密文章：服务端只输出密码框 + 内联载荷，绝不输出正文、excerpt、字数或目录标题。
+// 两种来源：
+// 1) frontmatter 填了「文章密码」→ 构建期用当前正文加密（Pages CMS 可直接改，改正文/改密码自动生效）
+// 2) 没填密码但 encrypted: true → 用 scripts/lock-post.mjs 产出的密文 JSON（明文留在 private/）
 const encrypted = isEncrypted(entry);
-const payload = encrypted ? getEncryptedPayload(entry.id) : null;
+const password = (entry.data.password ?? "").trim();
+let payload: EncryptedPostPayload | null = null;
+
+if (encrypted) {
+	if (password && entry.body?.trim()) {
+		const container = await AstroContainer.create();
+		const contentHtml = await container.renderToString(Content);
+		// Astro 的 headings 里带着 rehype-autolink 追加的 “#”，去掉后前端重建目录才干净
+		const cleanHeadings = headings.map((heading) => ({
+			depth: heading.depth,
+			slug: heading.slug,
+			text: heading.text.replace(/#\s*$/, "").trim(),
+		}));
+		payload = await encryptPostContent(
+			JSON.stringify({ html: contentHtml, headings: cleanHeadings }),
+			password,
+		);
+	} else {
+		payload = getEncryptedPayload(entry.id);
+	}
+} else {
+	payload = null;
+}
+
 const tocHeadings = encrypted ? [] : headings;
 
 const history = getPostHistory(entry.id);

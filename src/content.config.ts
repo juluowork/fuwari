@@ -21,6 +21,9 @@ const postsCollection = defineCollection({
 		/* 单篇文章密码保护：正文以密文形式放在 src/data/encrypted/<slug>.json，
 		   仓库里的 md 只是「frontmatter + 空正文」的 stub。
 		   密码本身不进仓库（明文与密码留在 gitignored 的 private/posts/），所以这里没有 password 字段。 */
+		/* CMS 友好模式：frontmatter 直接写密码，构建期用当前正文加密（明文和密码都会进仓库）。
+		   不填密码时才回落到 scripts/lock-post.mjs 产出的密文 JSON（明文留在 private/）。 */
+		password: z.string().optional().default(""),
 		encrypted: z.boolean().optional().default(false),
 		passwordHint: z.string().optional().default(""),
 

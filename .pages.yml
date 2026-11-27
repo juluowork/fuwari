@@ -118,16 +118,20 @@ content:
         type: number
         description: 1-3，AI 声明插件用；不写就不显示
 
+      - name: password
+        label: 文章密码（会写进仓库）
+        type: string
+        description: 填上密码这篇就自动加密：每次构建用最新正文重新加密，改正文/改密码保存即生效。密码会存在 frontmatter 里
       - name: encrypted
         label: 已加密（勿手动改）
         type: boolean
         readonly: true
-        description: 由本地 pnpm lock-post 写入并在 src/data/encrypted/ 生成密文；直接打开会导致构建失败
+        description: 只有本地 pnpm lock-post 产出的密文才需要它（密码不写进仓库的那种）；填了「文章密码」时以密码为准
 
       - name: passwordHint
         label: 密码提示
         type: string
-        description: 加密文章的提示文字
+        description: 解锁框里显示的密码提示（可选）
 
       - name: body
         label: 正文
