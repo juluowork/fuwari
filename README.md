@@ -20,7 +20,7 @@
 - 每篇文章的浏览量：自建读数接口 + 前端批量读取
 - 站内搜索：构建期生成 JSON 索引 + 前端模糊匹配
 - **单篇文章密码保护**：构建期 AES-256-GCM 加密正文，浏览器端 WebCrypto 解密（明文不入库）
-- 多模块页面：归档、友链、赞助、画廊、封面生成、文件索引、工具页
+- 多模块页面：归档、友链、赞助、画廊、封面生成、工具页
 - SEO 与分发：RSS、Sitemap、Robots、结构化数据、搜索引擎站长验证
 - 维护脚本：新建文章、锁定加密文章、图片清理与命名规范化、文章变更历史、链接检查
 
@@ -69,7 +69,7 @@ pnpm type-check    # 类型检查（当前基线：0 错误）
 | **文章源文件（Markdown）** | `src/content/posts/<slug>.md` | **文章正文只存在这里**。YAML frontmatter 写元数据，文件名即 URL |
 | **文章配图** | `public/assets/images/posts/<slug>/` | 与文章同名的目录，图片命名 `01-xxx.webp`；正文用绝对路径引用 |
 | 站点公告 | `src/content/spec/announcement.md` | 默认关闭 |
-| 友链 / 赞助 / 课表 | `src/data/friends/`、`src/data/sponsors/`、`src/data/timetable/` | JSON，各目录内有 README 说明格式 |
+| 友链 / 赞助 | `src/data/friends/`、`src/data/sponsors/` | JSON，各目录内有 README 说明格式 |
 | 加密文章的**密文**（lock-post 模式） | `src/data/encrypted/<slug>.json` | 随仓库提交；密码只在本地用 |
 | 加密文章的**明文**（lock-post 模式） | `private/posts/<slug>.md` | **只在本地，已 gitignore，绝不提交** |
 | 加密文章的**密码**（CMS 模式） | 文章 frontmatter 的 `password` | 构建期加密，密码与明文都会进仓库 |
@@ -116,7 +116,6 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 | 文章（标题/时间/摘要/封面/标签/置顶/草稿/正文） | `src/content/posts/*.md` |
 | 全站公告 | `src/content/spec/announcement.md` |
 | 友链 / 赞助 | `src/data/friends/*.json`、`src/data/sponsors/*.json` |
-| 课表 | `src/data/timetable/*.json`（原始 JSON 编辑器，直接贴工具导出内容） |
 | 图片 | 文章配图进 `public/assets/images/posts/`，站点素材进 `public/assets/` |
 
 两个约定：
@@ -148,13 +147,12 @@ https://blog.peroe.cn/posts/hello-world/    ← 线上地址
 │   ├── components/             # 组件（Astro + Svelte）
 │   │   ├── widget/             # 侧栏与文章内小部件（TOC、浏览量、密码解锁 PasswordGate.svelte…）
 │   │   ├── misc/               # Markdown 渲染、图片包装、链接提交说明…
-│   │   ├── layout/ control/    # 布局与交互控件
-│   │   └── timetable/          # 课表相关组件
+│   │   └── layout/ control/    # 布局与交互控件
 │   ├── layouts/                # 页面骨架（Layout.astro 负责 <head>、主题、脚本注入）
 │   ├── plugins/                # Remark / Rehype 插件（提示块、代码块、链接卡片、剧透、摘要、阅读时长…）
 │   ├── scripts/                # 浏览器端运行时脚本（代码高亮、灯箱、列表排序、浏览量读取、行内 diff）
 │   ├── utils/                  # 工具函数（内容排序、日期、加密载荷、可见性过滤、TOC…）
-│   ├── data/                   # 数据文件：友链 / 赞助 / 课表 / 加密文章密文
+│   ├── data/                   # 数据文件：友链 / 赞助 / 加密文章密文
 │   ├── styles/                 # 全局样式与主题变量
 │   ├── types/                  # 配置与数据的类型定义
 │   ├── constants/              # 常量（分页大小等）

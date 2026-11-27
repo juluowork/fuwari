@@ -193,14 +193,6 @@ content:
         type: string
         description: 用于双向链接校验（GitHub Action 会检查）
 
-  # ========== 课表（工具导出的 JSON，用原始编辑器） ==========
-  - name: timetable
-    label: 课表数据
-    type: collection
-    path: src/data/timetable
-    format: json
-    exclude: [README.md, "source/**"]
-
   # ========== 赞助 ==========
   - name: sponsors
     label: 赞助

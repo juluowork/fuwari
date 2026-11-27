@@ -146,11 +146,6 @@ export type LinkCardApiConfig = {
 	baseUrl: string;
 };
 
-export type OneDriveConfig = {
-	enable: boolean;
-	apiBase: string;
-};
-
 export type GiscusConfig = {
 	enable: boolean;
 	repo: string;

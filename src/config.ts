@@ -7,7 +7,6 @@ import type {
 	LicenseConfig,
 	LinkCardApiConfig,
 	NavBarConfig,
-	OneDriveConfig,
 	ProfileConfig,
 	RandomImageConfig,
 	SiteConfig,
@@ -257,12 +256,6 @@ export const siteVerificationConfig: SiteVerificationConfig = {
 	bing: "91E5B16A2CD2E86042B923AF197EC312",
 	google: "",
 	baidu: "",
-};
-
-// OneDrive / 对象存储文件索引（工具页的 OneDrive 标签页）：自建后填写
-export const oneDriveConfig: OneDriveConfig = {
-	enable: false,
-	apiBase: `https://e3.${rootDomain}/api/`,
 };
 
 export const gitHubEditConfig: GitHubEditConfig = {

@@ -64,7 +64,6 @@ export async function buildSitemapXml(site: string | URL): Promise<string> {
 		{ url: "/tools/gallery/", priority: 0.6, changefreq: "monthly" },
 		{ url: "/friends/", priority: 0.6, changefreq: "monthly" },
 		{ url: "/sponsors/", priority: 0.5, changefreq: "monthly" },
-		{ url: "/timetable/", priority: 0.5, changefreq: "monthly" },
 		{ url: "/privacy/", priority: 0.3, changefreq: "yearly" },
 		{ url: "/tags/", priority: 0.5, changefreq: "weekly" },
 	];
