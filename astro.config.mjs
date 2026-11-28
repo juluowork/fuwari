@@ -89,9 +89,13 @@ export default defineConfig({
 		service: passthroughImageService(),
 	},
 	site: `https://${siteConfig.customDomain}`,
+	// 预取策略：只在「鼠标悬停」时才预取目标页（原来是 load —— 页面一加载就把
+	// 首页上所有内部链接（含 rss.xml 127KB、全部分页、所有文章页）全部拉一遍，
+	// 实测多下载 ~500KB，移动端流量尤其浪费）。悬停策略下桌面端仍有瞬开体验，
+	// 移动端没有 hover，改用点击前不预取（需要时给链接单独加 data-astro-prefetch="tap"）。
 	prefetch: {
 		prefetchAll: true,
-		defaultStrategy: "load",
+		defaultStrategy: "hover",
 	},
 	base: "/",
 	output: "static",
