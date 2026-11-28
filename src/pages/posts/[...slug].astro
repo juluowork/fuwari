@@ -387,6 +387,10 @@ const jsonLd = [
 
 </MainGridLayout>
 
+<!-- 代码高亮与复制按钮只在文章页需要（全局 Layout 里放会打进每个页面的 JS）。
+     之前放在 Layout.astro，导致首页/归档/工具页都白下载 64KB 解码后的 Prism 运行时。 -->
+<script src="../../scripts/code-highlight-runtime.ts"></script>
+
 <style>
     .post-container :global(img) {
         opacity: 1;
