@@ -1,6 +1,5 @@
 import type {
 	AnalyticsConfig,
-	CookieConsentConfig,
 	GitHubEditConfig,
 	GiscusConfig,
 	ImageFallbackConfig,
@@ -183,7 +182,6 @@ export const umamiConfig: UmamiConfig = {
 	shareId: "JqAx99f9Wf6jWaGl",
 	websiteId: "842d980c-5e11-4834-a2a8-5daaa285ce66",
 	timezone: "Asia/Shanghai",
-	consentLevel: "none",
 	// 分享数据的只读网关：浏览量读取端优先从这里取数（分享页自己就在打这个域）
 	// 美国区 = gateway-us.umami.is；换区时打开自己的分享页，看它请求的是哪个域
 	shareApiBase: "https://gateway-us.umami.is",
@@ -209,7 +207,6 @@ export const analyticsConfig: AnalyticsConfig = {
 	enable: true,
 	gaMeasurementId: "G-C3WKKH0NPV",
 	clarityProjectId: "yt84gx96hg",
-	consentLevel: "none",
 };
 
 // 随机图 API：使用现成的静态随机图服务（图片全在边缘节点，不占本站请求额度）
@@ -226,17 +223,6 @@ export const randomImageConfig: RandomImageConfig = {
 export const linkCardApiConfig: LinkCardApiConfig = {
 	enable: true,
 	baseUrl: "https://icon.peroe.cn",
-};
-
-// Cookie 同意（TermsFeed 免费版）：站点名与隐私政策地址会显示在横幅里
-export const cookieConsentConfig: CookieConsentConfig = {
-	enable: true,
-	siteName: "peroe 的博客",
-	privacyPolicyUrl: `https://${customDomain}/privacy/`,
-	// ⚠️ TermsFeed 的语言码是「小写 + 下划线」：繁体中文是 `zh_tw`，不是 `zh-TW`。
-	// 写错不会报错，只会静默 fallback 成英文横幅（`isSupportedLanguage()` 判定不支持 → userLang="en"）。
-	// 可选值见库里的语言表（en / zh_tw / tr / oc …），改动后务必在浏览器里看一眼文案。
-	language: "zh_tw",
 };
 
 // Giscus 评论：仓库需开启 Discussions，并在仓库上安装 GitHub App https://github.com/apps/giscus

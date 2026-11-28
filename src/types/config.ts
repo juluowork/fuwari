@@ -94,8 +94,6 @@ export type UmamiConfig = {
 	shareId: string;
 	websiteId: string;
 	timezone: string;
-	/** "none" 直出官方代码 / "strictly-necessary" 立即执行 / "tracking" 需用户同意后加载 */
-	consentLevel: "none" | "strictly-necessary" | "tracking";
 	/**
 	 * 分享数据的只读网关（浏览量读取端优先从这里取数）。
 	 * Umami 分享页自己就在打这个域：美国区是 https://gateway-us.umami.is；
@@ -114,13 +112,8 @@ export type ViewCounterConfig = {
 
 /**
  * 第三方统计（GA4 / Clarity）。
- * consentLevel 控制加载时机：
- *   "none"（本站当前取值）—— 页面一打开就加载，和 Umami、自建计数一致；用户在横幅里选择
- *                            「拒绝」后，会下发停用信号（GA 的 ga-disable-<ID>、Clarity 的
- *                            consent(false)）立即停止后续采集。
- *   "tracking"            —— 渲染成 type="text/plain" + data-cookie-consent="tracking"，
- *                            等用户同意「跟踪」类之后才由 TermsFeed 横幅激活。
- * ⚠️ 无论哪种模式都依赖横幅脚本能跑起来（见 BodyThirdPartyScripts.astro 的注释）。
+ * 两个脚本都在页面 load 之后的空闲时段才加载，不参与首屏关键路径；
+ * 留空某个 ID 就不会加载对应的那一个。
  */
 export type AnalyticsConfig = {
 	enable: boolean;
@@ -128,8 +121,6 @@ export type AnalyticsConfig = {
 	gaMeasurementId?: string;
 	/** Microsoft Clarity 的项目 ID；留空不加载 Clarity */
 	clarityProjectId?: string;
-	/** 加载时机，默认 "none"（立即加载） */
-	consentLevel?: "none" | "tracking";
 };
 
 export type RandomImageConfig = {
@@ -155,13 +146,6 @@ export type GiscusConfig = {
 	mapping: string;
 	lang: string;
 	theme: string;
-};
-
-export type CookieConsentConfig = {
-	enable: boolean;
-	siteName: string;
-	privacyPolicyUrl: string;
-	language: string;
 };
 
 export type SiteVerificationConfig = {

@@ -1,7 +1,7 @@
 ---
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import Icon from "@components/Icon.astro";
-import { cookieConsentConfig, profileConfig, siteConfig } from "@/config";
+import { profileConfig, siteConfig } from "@/config";
 
 const contactEmail =
 	profileConfig.links.find((link) => link.url.startsWith("mailto:"))?.url.replace("mailto:", "") ?? "";
@@ -29,7 +29,7 @@ const breadcrumbSchema = {
 
 <MainGridLayout
 	title="隐私政策"
-	description="本站隐私政策：说明访问统计（Umami、自建计数、Google Analytics、Clarity）收集什么、Cookie 如何使用，以及你如何随时关掉它们。"
+	description="本站隐私政策：说明访问统计（Umami、自建计数、Google Analytics、Clarity）收集什么、写入哪些 Cookie，以及如何退出统计。"
 >
 	<script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)}></script>
 	<div class="p-6 md:p-8 border-b border-white/10">
@@ -48,27 +48,24 @@ const breadcrumbSchema = {
 			<h2>一、我们收集什么</h2>
 			<ul>
 				<li><strong>访问统计</strong>：本站使用 <a href="https://umami.is" target="_blank" rel="noopener noreferrer">Umami</a> 进行匿名访问统计，不写入 Cookie、不做跨站追踪，仅记录页面路径、来源、浏览器与地区等聚合信息，无法用于识别个人身份。页面上的浏览量数字就是向 Umami 的公开分享接口读取的聚合结果（只取页面浏览量总数，不含任何访客标识）；另外本站还有一个自建的计数服务（Cloudflare Worker + D1），只按页面路径累加次数，同样不记录 IP、UA 与 Cookie，仅在 Umami 读取失败时作为兜底显示。</li>
-				<li><strong>访问统计（第三方）</strong>：本站默认加载 <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer">Google Analytics 4</a> 与 <a href="https://clarity.microsoft.com" target="_blank" rel="noopener noreferrer">Microsoft Clarity</a>（与必要的 Cookie 一样随页面加载）。GA 用于统计访问量与来源，会写入 <code>_ga</code> 一类 Cookie；Clarity 用于分析页面交互（点击、滚动与热图，可能包含匿名化的会话回放），会写入 <code>_clck</code> 一类 Cookie。**你可以随时打开 Cookie 偏好中心，把「追蹤」或「定位和廣告」类别关掉**——关掉后本站会立即下发停用信号（GA 的 <code>ga-disable</code> 与 Clarity 的 <code>consent(false)</code>），并在此后的访问中不再加载这两个脚本。相关数据分别由 Google 与 Microsoft 按其隐私政策处理。</li>
+				<li><strong>访问统计（第三方）</strong>：本站加载 <a href="https://analytics.google.com" target="_blank" rel="noopener noreferrer">Google Analytics 4</a> 与 <a href="https://clarity.microsoft.com" target="_blank" rel="noopener noreferrer">Microsoft Clarity</a>。GA 用于统计访问量与来源，会写入 <code>_ga</code> 一类 Cookie；Clarity 用于分析页面交互（点击、滚动与热图，可能包含匿名化的会话回放），会写入 <code>_clck</code> 一类 Cookie。两者都在页面加载完成后的空闲时段异步加载，不阻塞首屏。相关数据分别由 Google 与 Microsoft 按其隐私政策处理。</li>
 				<li><strong>评论</strong>：文章评论由 <a href="https://giscus.app" target="_blank" rel="noopener noreferrer">Giscus</a> 提供，内容存储在 GitHub Discussions。使用评论需要登录 GitHub，你的头像与用户名会随评论展示，相关数据受 <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 隐私声明</a>约束。</li>
 				<li><strong>服务器日志</strong>：本站部署在 Cloudflare 上，访问时会产生常规访问日志（IP、时间、请求路径等），用于安全防护与故障排查。</li>
-								<li><strong>Cloudflare Web Analytics（RUM）</strong>：本站由 Cloudflare 提供 CDN，其“Web 分析”功能会注入一个很小的 <code>beacon.min.js</code>（<code>static.cloudflareinsights.com</code>）用于统计页面性能。它不使用 Cookie，但会向 Cloudflare 发送页面地址、加载耗时与浏览器信息。</li>
-				<li><strong>Cookie 同意横幅</strong>：横幅脚本由 <a href="https://www.termsfeed.com" target="_blank" rel="noopener noreferrer">TermsFeed</a> 提供（<code>www.termsfeed.com</code>），用于展示同意选项并记住你的选择（<code>cookie_consent_level</code>）。</li>
+				<li><strong>Cloudflare Web Analytics（RUM）</strong>：本站由 Cloudflare 提供 CDN，其“Web 分析”功能会注入一个很小的 <code>beacon.min.js</code>（<code>static.cloudflareinsights.com</code>）用于统计页面性能。它不使用 Cookie，但会向 Cloudflare 发送页面地址、加载耗时与浏览器信息。</li>
 				<li><strong>头像与配图</strong>：侧栏头像与文章配图都已本地化，随站点构建分发（<code>/assets/avatar/</code>、<code>/assets/images/posts/</code>），不经过任何第三方图床，也不再从 QQ 头像服务拉取。</li>
 			</ul>
 
-			<h2>二、Cookie 与同意</h2>
+			<h2>二、Cookie 与统计脚本</h2>
 			<p>
-				本站使用 Cookie 同意横幅管理非必要脚本：
+				本站<strong>没有 Cookie 同意横幅</strong>（原先的第三方横幅已移除），统计脚本按下面两类处理：
 			</p>
 			<ul>
-				<li><strong>严格必要（strictly-necessary）</strong>：维持站点正常运行，默认加载，无法关闭。</li>
-				<li><strong>跟踪（tracking）</strong>：Google Analytics 4 与 Microsoft Clarity 两个统计脚本。<strong>默认开启</strong>（本站采用 opt-out：必要的 Cookie 永远开启，功能性 / 追踪 / 定位和广告三类默认开启）；你可以在偏好中心里逐类关掉，关掉后立即停止采集。Umami 与自建计数不写 Cookie，属于直出加载。</li>
-				<li><strong>定向（targeting）</strong>：本站目前不使用广告类脚本。</li>
+				<li><strong>不写 Cookie</strong>：Umami、自建计数、Cloudflare RUM 均不写入任何 Cookie，也不采集可用于识别个人的标识。</li>
+				<li><strong>会写 Cookie</strong>：Google Analytics 4 与 Microsoft Clarity，用于聚合统计与交互分析，不含本站业务数据。两者在页面加载完成后异步加载。</li>
 			</ul>
 			<p>
-				你可以随时点击页脚的
-				<a href="#" id="open_preferences_center">更新您的Cookie</a>
-				重新选择，或直接在浏览器中清除本站 Cookie。
+				不想被统计时，你可以：使用浏览器扩展或隐私模式拦截 <code>googletagmanager.com</code> 与 <code>clarity.ms</code>；
+				或在浏览器里清空/阻止本站 Cookie；也可以直接通过下面的方式联系我删除与你相关的数据。
 			</p>
 
 			<h2>三、我们不会做的事</h2>
@@ -80,7 +77,7 @@ const breadcrumbSchema = {
 
 			<h2>四、你的权利</h2>
 			<p>
-				你可以随时拒绝或撤回统计类同意；评论内容可在 GitHub Discussions 中自行编辑或删除；
+				你可以随时通过浏览器拦截统计脚本、清除本站 Cookie；评论内容可在 GitHub Discussions 中自行编辑或删除；
 				如需查询或删除与你相关的信息，可通过下面的方式联系我。
 			</p>
 
